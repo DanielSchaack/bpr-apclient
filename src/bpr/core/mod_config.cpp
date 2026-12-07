@@ -79,6 +79,13 @@ bool ModConfig::Load() {
         else if (key == "tracker_include_not_available_sections")    tracker_include_not_available_sections = (value == "1" || value == "true");
         else if (key == "tracker_include_not_included_sections")     tracker_include_not_included_sections = (value == "1" || value == "true");
 
+        else if (key == "trap_traffic_duration_min")              trap_traffic_duration_min = std::stoi(value);
+        else if (key == "trap_traffic_duration_max")              trap_traffic_duration_max = std::stoi(value);
+        else if (key == "trap_traffic_intensity_min")   { trap_traffic_intensity_min = std::stof(value);  hasTrackerWindowPos = true; }
+        else if (key == "trap_traffic_intensity_max")   { trap_traffic_intensity_max = std::stof(value);  hasTrackerWindowPos = true; }
+        else if (key == "trap_boost_depletion_min")   { trap_boost_depletion_min = std::stof(value);  hasTrackerWindowPos = true; }
+        else if (key == "trap_boost_depletion_max")   { trap_boost_depletion_max = std::stof(value);  hasTrackerWindowPos = true; }
+
         else if (key == "show_ingame_messages")            showIngameMessages = (value == "1" || value == "true");
         else if (key == "popup_progression") popupProgression = (value == "1" || value == "true");
         else if (key == "popup_useful")      popupUseful      = (value == "1" || value == "true");
@@ -162,5 +169,13 @@ bool ModConfig::Save() const {
     file << "check_goal_only_on_event_and_license=" << (checkGoalOnlyOnEventAndLicense ? 1 : 0) << "\n";
     file << "allow_swaps_in_events=" << (allowSwapInEvents ? 1 : 0) << "\n";
     file << "enable_burning_routes_on_receive=" << (enableBurningRoutesOnReceive ? 1 : 0) << "\n";
+
+    file << "[trap]\n";
+    file << "trap_traffic_duration_min=" << trap_traffic_duration_min << "\n";
+    file << "trap_traffic_duration_max=" << trap_traffic_duration_max << "\n";
+    file << "trap_traffic_intensity_min=" << trap_traffic_intensity_min << "\n";
+    file << "trap_traffic_intensity_max=" << trap_traffic_intensity_max << "\n";
+    file << "trap_boost_depletion_min=" << trap_boost_depletion_min << "\n";
+    file << "trap_boost_depletion_max=" << trap_boost_depletion_max << "\n";
     return file.good();
 }

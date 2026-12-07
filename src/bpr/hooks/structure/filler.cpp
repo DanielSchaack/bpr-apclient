@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <format>
+#include <random>
 #include <vector>
 
 namespace Filler
@@ -43,15 +44,29 @@ namespace Filler
         return std::rand() % max;
     }
 
-    float RandomFloat(float min, float max)
+    static std::mt19937& Rng()
     {
-        return min + (max - min) * (std::rand() / static_cast<float>(RAND_MAX));
+        static std::mt19937 rng{ std::random_device{}() };
+        return rng;
+    }
+
+    int RandomInt(int lo, int hi)
+    {
+        if (lo > hi) std::swap(lo, hi);
+        return std::uniform_int_distribution<int>(lo, hi)(Rng());
+    }
+
+    float RandomFloat(float lo, float hi)
+    {
+        if (lo > hi) std::swap(lo, hi);
+        if (lo == hi) return lo;
+        return std::uniform_real_distribution<float>(lo, hi)(Rng());
     }
 
     // 100: Refill current boost meter
     void SetBoostAmount(void* gameActionQueue, float boostAmount)
     {
-        Logger::Log(std::format("Received Filler for a Boost adjustment, setting to {}", boostAmount));
+        Logger::Log(std::format("Received Filler for a Boost adjustment, setting to {:.2f}", boostAmount));
         GameActions::GameAction_SetBoost set_boost{};
         set_boost.Flags.BoostAmount = true;
         set_boost.BoostAmount = boostAmount;
@@ -162,10 +177,11 @@ namespace Filler
         SwapToCar(gameEventQueue, chosen->id);
     }
 
-    // 103: high traffic density for 60 seconds
+    // 103: high traffic density
     void HighTraffic()
     {
         Logger::Log(std::format("Received Filler 'High Traffic Density'"));
+        auto &config = ModConfig::Get();
         const std::uintptr_t game = GameHooks::GetGameModule();
         if (!game) return;
 
@@ -179,10 +195,11 @@ namespace Filler
             trafficActive = true;
         }
 
-        *density = 5.0f;
+        *density = RandomFloat(config.trap_traffic_intensity_min, config.trap_traffic_intensity_max);
         *override = true;
-        trafficEnd = std::chrono::steady_clock::now() + std::chrono::seconds(60);
-        Logger::Log(std::format("Traffic density {:.2f} for 60 s", *density));
+        int durationSec = RandomInt(config.trap_traffic_duration_min, config.trap_traffic_duration_max);
+        trafficEnd = std::chrono::steady_clock::now() + std::chrono::seconds(durationSec);
+        Logger::Log(std::format("Traffic density {:.2f} for {}s", *density, durationSec));
     }
 
     bool should_teleport = false;
@@ -215,7 +232,6 @@ namespace Filler
     {
         Logger::Log(std::format("Received Filler 'Random Teleport'"));
 
-        // constexpr size_t driveThruInfosCount = std::size(Map::driveThruInfos); // TODO: Map out all drive thrus
         const Map::DriveThruInfo chosen = Map::driveThruInfos[RandomBelow(6)];
         TeleportToPosition(gameEventQueue, chosen.Position);
     }
@@ -229,7 +245,7 @@ namespace Filler
         case 102: SwapToRandomCar(gameEventQueue);          return true;
         case 103: HighTraffic();                            return true;
         case 104: TeleportToRandomDriveThru(gameEventQueue); return true;
-        case 105: SetBoostAmount(gameActionQueue, 0.0f);             return true; // Boost Depletion
+        case 105: SetBoostAmount(gameActionQueue, RandomFloat(ModConfig::Get().trap_boost_depletion_min, ModConfig::Get().trap_boost_depletion_max)); return true; // Boost Depletion
         default:  return false;
         }
     }

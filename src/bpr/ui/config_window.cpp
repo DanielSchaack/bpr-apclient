@@ -8,13 +8,11 @@
 
 bool EditFloat(const char* label, float& value, float minValue, float maxValue, float speed = 0.1f) {
     ImGui::DragFloat(label, &value, speed, minValue, maxValue, "%.2f", ImGuiSliderFlags_AlwaysClamp);
-    if (value < minValue) value = minValue; // guard against typed values
     return ImGui::IsItemDeactivatedAfterEdit();
 }
 
 bool EditInt(const char* label, int& value, int minValue, int maxValue) {
     ImGui::DragInt(label, &value, 0.2f, minValue, maxValue, "%d", ImGuiSliderFlags_AlwaysClamp);
-    if (value < minValue) value = minValue;
     return ImGui::IsItemDeactivatedAfterEdit();
 }
 
@@ -124,25 +122,17 @@ void ConfigWindow::Draw(int outerWidth, int outerHeight, float uiScale) {
         EventWinLog::ApplyModeDifficulty(EventWinLog::RoadRageType, cfg.roadRageDifficulty, true);
     }
 
-    // TODO: Add per-mode difficulty controls here (Race, Stunt Run, Road Rage, Marked Man).
-    // Each mode gets a slider (0-6) with a "Set" button that calls ApplyBaseDifficulty
-    // with force=true. Read initial values from App::Instance->State().GetSlotData().modeBaseDifficulty.
-    //
-    // ImGui methods you can use:
-    //   ImGui::SliderInt(label, &value, 0, 6)         // 0-6 slider, returns true if changed
-    //   ImGui::SameLine()                             // Put button on same line as slider
-    //   ImGui::Button("Set")                          // Returns true when clicked
-    //   ImGui::PushID(n) / ImGui::PopID()             // Unique IDs for multiple sliders/buttons
-    //   ImGui::SeparatorText("Difficulty")            // Section header (see Banner/Tracker examples above)
-    //   ImGui::TextDisabled("Set base difficulty...") // Description text
-    //
-    // Pattern from this file:
-    //   ImGui::SliderInt("Label", &value, 0, 6);
-    //   if (ImGui::SameLine(); ImGui::Button("Apply")) { /* do work */ }
-    //
-    // You'll need to include "bpr/core/ap/ap_state.hpp" and call:
-    //   EventWinLog::ApplyBaseDifficulty(single_mode_map, true);
-    //
+    ImGui::SeparatorText("Traps");
+    ImGui::TextDisabled("The game picks randomly between Min and Max value");
+    if (ImGui::DragIntRange2("Traffic Density Duration (in s)", &cfg.trap_traffic_duration_min, &cfg.trap_traffic_duration_max, 1.0f, 10, 300, "Min: %d", "Max: %d"))
+        dirty = true;
+
+    if (ImGui::DragFloatRange2("Traffic Density Intensity", &cfg.trap_traffic_intensity_min, &cfg.trap_traffic_intensity_max, 0.01f, 0.0f, 5.0f, "Min: %.2f", "Max: %.2f"))
+        dirty = true;
+
+    ImGui::TextDisabled("How much Boost should be left in the tank");
+    if (ImGui::DragFloatRange2("Boost Depletion (in %)", &cfg.trap_boost_depletion_min, &cfg.trap_boost_depletion_max, 0.01f, 0.0f, 1.0f, "Min: %.2f", "Max: %.2f"))
+        dirty = true;
 
     ImGui::SeparatorText("Misc");
 

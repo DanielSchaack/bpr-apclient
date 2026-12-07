@@ -37,6 +37,13 @@ public:
     float info_window_y = 0.0f;
     bool  hasInfoWindowPos = false;
 
+    int trap_traffic_duration_min = 60;
+    int trap_traffic_duration_max = 60;
+    float trap_traffic_intensity_min = 5.0f;
+    float trap_traffic_intensity_max = 5.0f;
+    float trap_boost_depletion_min = 0.0f;
+    float trap_boost_depletion_max = 0.0f;
+
     int raceDifficulty = 0;
     int markedManDifficulty = 0;
     int stuntRunDifficulty = 0;

@@ -2107,6 +2107,7 @@ inline constexpr VehicleInfo vehicleInfos[] = {
         },
         {
             .id = 0xA55EBC7BF8700000,
+            .event_id = 795838,
             .archipelago_car_id = 0xA55EBC7BF8700,
             .archipelago_livery_id = 2130,
             .adjacent_ids = {0xA55EBC848DB40000, 0xA55EBC8675FC0000},

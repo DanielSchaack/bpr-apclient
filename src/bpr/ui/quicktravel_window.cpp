@@ -17,7 +17,6 @@ namespace {
     const char* DriveThruTypeToName(Map::DriveThruType type) {
         switch (type) {
             case Map::DriveThruType::JUNKYARD: return "Junkyard";
-            // TODO: add the remaining DriveThruType enumerators here
             default: return "Drive-Thru";
         }
     }
