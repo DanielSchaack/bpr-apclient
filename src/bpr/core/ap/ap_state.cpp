@@ -304,7 +304,7 @@ void ApState::CheckBreakable(uint32_t area_id, int type_id){
         return;
     }
 
-    if (slot_data_.cacheBreakables)
+    if (slot_data_.cacheBreakables || type_id > 3)
     {
         Logger::Log(std::format("Caching {} for area {}", Map::typeIndex[type_id], Map::areaIndex[area_id]));
         save_data_.deferred_breakables[area_id][type_id].push_back(loc_id);
