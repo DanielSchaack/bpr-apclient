@@ -44,11 +44,11 @@ namespace DetectRoadRules
             const std::string_view w{world};
             if (!row)
             {
-                App::Instance->State().CacheBreakable(static_cast<int>(info->area), 4 + col);
+                App::Instance->State().CheckBreakable(static_cast<int>(info->area), 4 + col);
             }
             else if (row)
             {
-                App::Instance->State().CacheBreakable(static_cast<int>(info->area), 5 + row);
+                App::Instance->State().CheckBreakable(static_cast<int>(info->area), 5 + row);
             }
         }
     }

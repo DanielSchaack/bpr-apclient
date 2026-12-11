@@ -43,11 +43,11 @@ namespace DetectIslandRoadRules
         {
             if (!mode)
             {
-                App::Instance->State().CacheBreakable(static_cast<int>(info->area), 4 + type);
+                App::Instance->State().CheckBreakable(static_cast<int>(info->area), 4 + type);
             }
             else if (mode)
             {
-                App::Instance->State().CacheBreakable(static_cast<int>(info->area), 5 + mode);
+                App::Instance->State().CheckBreakable(static_cast<int>(info->area), 5 + mode);
             }
         }
     }

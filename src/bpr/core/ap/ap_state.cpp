@@ -81,14 +81,46 @@ void ApState::Update(void* gameActionQueue, void* gameEventQueue){
     if (GameHooks::GetCurrentGameStateFlag() == 6 && GameHooks::isInGame()){
         if(!g_setupDone)
         {
+            // Recheck all found locations
             for(int64_t location_id : App::Instance->State().GetSaveData().checked_locations)
                 bridge_.SendToNetwork(NetCommands::SendLocation{location_id});
 
+            // Make all required drive-thru discoverable again
+            auto drivethru_index = static_cast<int>(Map::BreakableType::DRIVE_THRU);
             for(const Map::DriveThruInfo info : Map::driveThruInfos)
+            {
                 DetectDriveThru::RevokeDiscovery(info.id);
+                int area_index = static_cast<int>(info.area);
+                bool unlocked = slot_data_.lockBreakables == 0 || save_data_.breakable_owned[area_index][drivethru_index];
+            }
+
+            int drivethru_in_areas_done[Map::areaIndex.size()] = {};
+            int drivethru_in_areas_granted[Map::areaIndex.size()] = {};
+            for (size_t a = 0; a < Map::areaIndex.size(); ++a)
+            {
+                int sent   = App::Instance->State().GetSaveData().breakable_counts[a][drivethru_index];
+                int cached = static_cast<int>(App::Instance->State().GetSaveData().deferred_breakables[a][drivethru_index].size());
+                int done   = sent > cached ? sent : cached;
+                drivethru_in_areas_done[a] = done;
+                Logger::Log(std::format("Area {} has {} drive-thrus done", Map::areaIndex[a], done));
+            }
 
             for(const auto drivethru_id : save_data_.visited_drivethrus)
-                DetectDriveThru::GrantDiscovery(drivethru_id);
+            {
+                if(const Map::DriveThruInfo* info = Map::FindDriveThruByID(drivethru_id))
+                {
+                    int area_index = static_cast<int>(info->area);
+                    int done = drivethru_in_areas_done[area_index];
+                    int granted = drivethru_in_areas_granted[area_index];
+                    bool unlocked = slot_data_.lockBreakables == 0 || save_data_.breakable_owned[area_index][drivethru_index];
+                    Logger::Log(std::format("Area {} is unlocked: {}, has currently {} drive-thrus granted and {} drive-thrus done", Map::areaIndex[area_index], unlocked, granted, done));
+                    if(!unlocked || granted < done)
+                    {
+                        drivethru_in_areas_granted[area_index]++;
+                        DetectDriveThru::GrantDiscovery(drivethru_id);
+                    }
+                }
+            }
 
             if(slot_data_.finishedEventsStayFinished)
                 EnableEvent::RestoreCompletedEvents();
@@ -144,7 +176,10 @@ static void RevokeAreaDriveThrus(int area_id) {
     int revoked = 0;
     for (const Map::DriveThruInfo* info : Map::FindAllDriveThrusByArea(area_id)) {
         if (DetectDriveThru::RevokeDiscovery(info->id))
-            ++revoked;
+        {
+            revoked++;
+            App::Instance->State().GetSaveData().RemoveVisitedDriveThru(info->id);
+        }
     }
     Logger::Log(std::format("Revoked {} drive-thrus in {}", revoked, Map::areaIndex[area_id]));
 }
@@ -211,7 +246,6 @@ void ApState::ProcessItem(int64_t item_id, int index, void* gameActionQueue, voi
         else if (const Map::DriveThruInfo* info = Map::FindDriveThruByID(item_id))
         {
             Logger::Log(std::format("Received Drive-Thru Jumppoint '{}' - area_id {}, type {}", info->junction, static_cast<int>(info->area), static_cast<int>(info->type)));
-            DetectDriveThru::GrantDiscovery(item_id);
             save_data_.obtained_drivethru_jumppoints.insert(item_id);
         }
     }
@@ -262,7 +296,7 @@ void ApState::ProcessItem(int64_t item_id, int index, void* gameActionQueue, voi
     Logger::Log(std::format("Done processing item {}", item_id));
 }
 
-void ApState::CacheBreakable(uint32_t area_id, int type_id){
+void ApState::CheckBreakable(uint32_t area_id, int type_id){
     int64_t loc_id = 10000 + (1000 * area_id) + (100 * type_id);
     if (!slot_data_.lockBreakables || save_data_.breakable_owned[area_id][type_id]) {
         SendLocation(loc_id + save_data_.breakable_counts[area_id][type_id]);
@@ -270,8 +304,11 @@ void ApState::CacheBreakable(uint32_t area_id, int type_id){
         return;
     }
 
-    Logger::Log(std::format("Caching {} for area {}", Map::typeIndex[type_id], Map::areaIndex[area_id]));
-    save_data_.deferred_breakables[area_id][type_id].push_back(loc_id);
+    if (slot_data_.cacheBreakables)
+    {
+        Logger::Log(std::format("Caching {} for area {}", Map::typeIndex[type_id], Map::areaIndex[area_id]));
+        save_data_.deferred_breakables[area_id][type_id].push_back(loc_id);
+    }
 }
 
 void ApState::SendGoal(){

@@ -30,16 +30,18 @@ namespace DetectDriveThru
 
     static void OnVisited(std::int32_t type, std::uint64_t id)
     {
-        // Logger::Log(std::format("Drive-thru visited: Type {}, ID {}", type, id));
+        Logger::Log(std::format("Drive-thru visited: Type {}, ID {}", type, id));
         App::Instance->Gui().info_window->AddLogMessage(std::format("Drive-thru visited: Type {} ID {}", type, id));
+        bool available;
         const Map::DriveThruInfo* info = Map::FindDriveThruByID(id);
-        if(info)
-            App::Instance->State().CacheBreakable(static_cast<uint8_t>(info->area), 3);
+
+        if (info)
+            App::Instance->State().CheckBreakable(static_cast<uint8_t>(info->area), 3);
 
         if (!App::Instance->State().GetSlotData().includeDriveThrusJumpPoints && info && info->type == Map::DriveThruType::JUNKYARD)
             App::Instance->State().GetSaveData().obtained_drivethru_jumppoints.insert(id);
 
-        App::Instance->State().GetSaveData().visited_drivethrus.insert(id);
+        App::Instance->State().GetSaveData().AddVisitedDriveThru(id);
     }
 
     static std::uint32_t __fastcall Detour(void* profile, void*, std::uint32_t lo, std::int32_t hi, std::int32_t type)
@@ -70,8 +72,8 @@ namespace DetectDriveThru
         auto* profile = LiveProfile();
         if (!info || !profile || !Original)
             return false;
+        Logger::Log(std::format("Setting {} {}  in {} as visited, id: {}", Map::drivethruIndex[static_cast<int>(info->type)], info->junction, Map::AreaTypeToName(info->area), info->id));
 
-        // the dispatcher does the right thing for both base and island IDs
         Original(profile, static_cast<std::uint32_t>(id), static_cast<std::int32_t>(id >> 32),
                 static_cast<std::int32_t>(info->type));
         return true;

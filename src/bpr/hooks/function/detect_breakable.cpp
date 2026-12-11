@@ -11,14 +11,6 @@ namespace DetectBreakable
     using AreaOfFn = std::uint32_t (__thiscall*)(void* self, void* obj);
     static const auto AreaOfObject = reinterpret_cast<AreaOfFn>(0x03242F20);
 
-    extern "C" __declspec(noinline) void __stdcall
-    LogBreakable(std::uint32_t type, std::uint32_t id, std::uint32_t area) noexcept
-    {
-        App::Instance->Gui().info_window->AddLogMessage(std::format("{} {} ID: {}", Map::areaIndex[area], Map::typeIndex[type], id));
-        Logger::Log(std::format("{} {} ID: {}", Map::areaIndex[area], Map::typeIndex[type], id));
-        App::Instance->State().CacheBreakable(area, type);
-    }
-
     constexpr std::uintptr_t RegisterAddress = 0x03214990;
     constexpr std::uintptr_t CollectAddress  = 0x00A14930;
 
@@ -45,7 +37,7 @@ namespace DetectBreakable
         const int county = CountyOf(area);
         Logger::Log(std::format("{} {} ID: {}", county < 6 ? Map::areaIndex[county] : "?", Map::typeIndex[type], id));
         App::Instance->Gui().info_window->AddLogMessage(std::format("{} {} ID: {}", county < 6 ? Map::areaIndex[county] : "?", Map::typeIndex[type], id));
-        App::Instance->State().CacheBreakable(county, type);
+        App::Instance->State().CheckBreakable(county, type);
 
         return OriginalRegister(profile, type, idLo, idHi, area);
     }

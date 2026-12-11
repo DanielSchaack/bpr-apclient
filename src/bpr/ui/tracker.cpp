@@ -336,7 +336,7 @@ std::vector<TrackerSection> BuildTrackerSections() {
     }
 
     // Breakables: one section per area, one row per type
-    if(config.tracker_include_car_wins)
+    if(config.tracker_include_breakables)
     {
         for (size_t a = 0; a < Map::areaIndex.size(); ++a) {
             TrackerSection area{std::string(Map::areaIndex[a]), {}};

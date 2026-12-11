@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include "../app/app.hpp"
+#include "bpr/core/map.hpp"
 #include "bpr/core/mod_config.hpp"
 #include "bpr/hooks/structure/detours.hpp"
 
@@ -13,13 +14,6 @@ namespace {
         std::string label;
         const float* position;
     };
- 
-    const char* DriveThruTypeToName(Map::DriveThruType type) {
-        switch (type) {
-            case Map::DriveThruType::JUNKYARD: return "Junkyard";
-            default: return "Drive-Thru";
-        }
-    }
 }
 
 
@@ -53,7 +47,7 @@ void QuickTravelWindow::Draw(int outerWidth, int outerHeight, float uiScale) {
         entries.push_back({
             id,
             std::format("{} at {} ({})",
-                DriveThruTypeToName(info->type),
+                Map::drivethruIndex[static_cast<int>(info->type)],
                 info->junction,
                 Map::AreaTypeToName(info->area)),
             info->Position

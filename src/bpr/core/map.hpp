@@ -26,6 +26,15 @@ namespace Map
         "Road Rules for Bikes at Night"
     };
 
+    inline constexpr std::array<std::string_view, 6> drivethruIndex = {
+        "Junkyard",
+        "Unused",
+        "Gas Station",
+        "Auto Repair",
+        "Paint Shop",
+        "Parking Garage"
+    };
+
     enum class AreaType : uint8_t {
         PALM_BAY_HEIGHTS    = 0,
         SILVER_LAKE         = 1,
@@ -33,6 +42,17 @@ namespace Map
         HARBOR_TOWN         = 2,
         DOWNTOWN_PARADISE   = 4,
         BIG_SURF_ISLAND     = 5
+    };
+
+    enum class BreakableType : uint8_t {
+      SUPER_JUMP = 0,
+      SMASH = 1,
+      BILLBOARD = 2,
+      DRIVE_THRU = 3,
+      ROAD_RULES_TIME = 4,
+      ROAD_RULES_SHOWTIME = 5,
+      ROAD_RULES_BIKE_DAY = 6,
+      ROAD_RULES_BIKE_NIGHT = 7
     };
 
     [[nodiscard]] constexpr int AreaNameToIndex(std::string_view area) noexcept
@@ -58,11 +78,9 @@ namespace Map
         return "Unknown";
     }
 
-
-    constexpr AreaType A = AreaType::BIG_SURF_ISLAND;
- 
     enum class DriveThruType : uint8_t {
         JUNKYARD        = 0,
+        UNUSED          = 1,
         GAS_STATION     = 2,
         AUTO_REPAIR     = 3,
         PAINT_SHOP      = 4,

@@ -26,7 +26,7 @@ namespace bpr
         std::vector<uint64_t> obtained_bike_events{};
         std::vector<uint64_t> obtained_events{};
         std::unordered_set<uint64_t> obtained_drivethru_jumppoints{};
-        std::unordered_set<uint64_t> visited_drivethrus{};
+        std::vector<uint64_t> visited_drivethrus{};
         std::array<std::unordered_set<uint64_t>, 8> completed_events{};
         std::array<std::unordered_set<uint64_t>, 5> completed_cars{};
         std::unordered_set<uint64_t> completed_unique_cars{};
@@ -175,6 +175,24 @@ namespace bpr
         bool HasAnyBikeEvent() const noexcept
         {
             return !obtained_bike_events.empty();
+        }
+
+        bool HasVisitedDriveThru(std::uint64_t id) const noexcept
+        {
+            return std::find(visited_drivethrus.begin(), visited_drivethrus.end(), id) != visited_drivethrus.end();
+        }
+
+        bool AddVisitedDriveThru(std::int64_t id)
+        {
+            if (HasVisitedDriveThru(id))
+                return false;
+            visited_drivethrus.push_back(id);
+            return true;
+        }
+
+        bool RemoveVisitedDriveThru(std::int64_t id)
+        {
+            return std::erase(visited_drivethrus, id) > 0;
         }
     };
 
